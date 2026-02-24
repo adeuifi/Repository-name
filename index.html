@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة الديون السحابي - Momsite</title>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{background:#0f0f0f;color:#fff;overflow-x:hidden;}
+#loginPage{height:100vh;display:flex;justify-content:center;align-items:center;background:linear-gradient(135deg,#000,#1a1a1a);}
+.login-box{background:#111;padding:40px;border-radius:15px;width:350px;box-shadow:0 0 30px rgba(255,255,255,0.1);}
+.login-box h2{text-align:center;margin-bottom:20px;}
+input, button{width:100%;padding:10px;margin:10px 0;border:none;border-radius:8px;outline:none;}
+input{background:#1e1e1e;color:#fff;}
+button{background:#fff;color:#000;cursor:pointer;font-weight:bold;transition:0.3s;}
+button:hover{background:#00ffcc;box-shadow:0 0 15px #00ffcc;}
+#mainPage{padding:20px;display:none;}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.search-box{width:300px;}
+.add-btn{width:auto;padding:8px 15px;}
+.card{background:#1a1a1a;padding:15px;border-radius:10px;margin-bottom:15px;box-shadow:0 0 10px rgba(255,255,255,0.1);transition:0.3s;}
+.card:hover{transform:scale(1.02);box-shadow:0 0 20px #00ffcc;}
+.glow{text-shadow:0 0 10px #00ffcc;}
+.modal-bg{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;justify-content:center;align-items:center;}
+.modal{background:#111;padding:30px;border-radius:15px;width:300px;box-shadow:0 0 20px #00ffcc;}
+.close-btn{background:red;color:#fff;margin-top:10px;}
+</style>
+</head>
+
+<body>
+
+<div id="loginPage">
+    <div class="login-box">
+        <h2 class="glow">تسجيل الدخول</h2>
+        <input type="password" id="password" placeholder="كلمة المرور">
+        <button onclick="login()">دخول</button>
+    </div>
+</div>
+
+<div id="mainPage">
+    <div class="header">
+        <input type="text" id="search" class="search-box" placeholder="ابحث عن اسم الزبون..." onkeyup="render()">
+        <button class="add-btn" onclick="openModal('add')">+ إضافة زبون</button>
+    </div>
+    <div id="debtList">جاري جلب البيانات من السحابة...</div>
+    <footer style="margin-top:20px; text-align:center; opacity:0.5;">نظام Momsite السحابي ✨</footer>
+</div>
+
+<div class="modal-bg" id="modalBg">
+    <div class="modal">
+        <h3 id="modalTitle">إضافة زبون جديد</h3>
+        <input type="text" id="modalName" placeholder="اسم الزبون">
+        <input type="number" id="modalAmount" placeholder="المبلغ الكلي">
+        <input type="number" id="modalPaid" placeholder="المبلغ المدفوع">
+        <button onclick="saveModal()">حفظ في السحابة</button>
+        <button class="close-btn" onclick="closeModal()">إغلاق</button>
+    </div>
+</div>
+
+<script>
+// إعدادات Firebase الخاصة بك (التي نسختها أنت)
+const firebaseConfig = {
+  apiKey: "AIzaSyCGY6vf_YCpxMVoZ8vrO-NUwRRXNBWcG6k",
+  authDomain: "momsite-1b06e.firebaseapp.com",
+  databaseURL: "https://momsite-1b06e-default-rtdb.firebaseio.com", // أضفت لك رابط القاعدة هنا
+  projectId: "momsite-1b06e",
+  storageBucket: "momsite-1b06e.firebasestorage.app",
+  messagingSenderId: "1070517270444",
+  appId: "1:1070517270444:web:3979b636a0bf0b5ce96c09",
+  measurementId: "G-DPE75DLW7P"
+};
+
+// بدء تشغيل Firebase
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let debts = [];
+let currentAction = 'add';
+let currentIndex = null;
+
+// جلب البيانات تلقائياً من السحاب بمجرد حدوث أي تغيير
+db.ref("debts").on("value", (snapshot) => {
+    const data = snapshot.val();
+    debts = data ? Object.values(data) : [];
+    render();
+});
+
+function login(){
+    let pass = document.getElementById("password").value.trim();
+    if(pass === "12QWASzx"){
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("mainPage").style.display="block";
+    }else{
+        alert("كلمة المرور غير صحيحة!");
+    }
+}
+
+function openModal(action, index=null){
+    currentAction = action;
+    currentIndex = index;
+    document.getElementById("modalBg").style.display = "flex";
+    if(action === 'add'){
+        document.getElementById("modalTitle").innerText = "إضافة زبون جديد";
+        document.getElementById("modalName").value = "";
+        document.getElementById("modalAmount").value = "";
+        document.getElementById("modalPaid").value = "";
+        document.getElementById("modalName").disabled = false;
+    } else {
+        let debt = debts[index];
+        document.getElementById("modalTitle").innerText = "تعديل بيانات";
+        document.getElementById("modalName").value = debt.name;
+        document.getElementById("modalAmount").value = debt.amount;
+        document.getElementById("modalPaid").value = debt.paid;
+        document.getElementById("modalName").disabled = true;
+    }
+}
+
+function closeModal(){document.getElementById("modalBg").style.display = "none";}
+
+function saveModal(){
+    let name = document.getElementById("modalName").value.trim();
+    let amount = parseFloat(document.getElementById("modalAmount").value);
+    let paid = parseFloat(document.getElementById("modalPaid").value);
+
+    if(!name || isNaN(amount) || isNaN(paid)){
+        alert("يرجى تعبئة الحقول!");
+        return;
+    }
+
+    // الحفظ في قاعدة بيانات Firebase السحابية
+    db.ref("debts/" + name).set({
+        name: name,
+        amount: amount,
+        paid: paid
+    }).then(() => {
+        closeModal();
+    }).catch(err => {
+        alert("خطأ: تأكد من تفعيل وضع الاختبار في Firebase!");
+    });
+}
+
+function render(){
+    let list = document.getElementById("debtList");
+    let search = document.getElementById("search").value.toLowerCase();
+    list.innerHTML = "";
+    
+    let filtered = debts.filter(d => d.name.toLowerCase().includes(search));
+    
+    if(filtered.length === 0) {
+        list.innerHTML = "<p style='text-align:center; opacity:0.5;'>لا توجد بيانات حالياً</p>";
+    }
+
+    filtered.forEach((debt,index)=>{
+        let remaining = debt.amount - debt.paid;
+        let card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+            <h3>${debt.name}</h3>
+            <p>المبلغ الكلي: ${debt.amount}</p>
+            <p>المدفوع: ${debt.paid}</p>
+            <p>المتبقي: <span class="glow">${remaining}</span></p>
+            <button onclick="openModal('pay',${index})">تعديل</button>
+            <button style="background:red; color:white;" onclick="deleteDebt('${debt.name}')">حذف</button>
+        `;
+        list.appendChild(card);
+    });
+}
+
+function deleteDebt(name){
+    if(confirm("هل تريد حذف هذا الزبون نهائياً من السحاب؟")){
+        db.ref("debts/" + name).remove();
+    }
+}
+</script>
+</body>
+</html>
