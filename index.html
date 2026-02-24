@@ -1,181 +1,322 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نظام إدارة الديون السحابي - Momsite</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qutaiba Pro | إدارة الديون</title>
 
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
-body{background:#0f0f0f;color:#fff;overflow-x:hidden;}
-#loginPage{height:100vh;display:flex;justify-content:center;align-items:center;background:linear-gradient(135deg,#000,#1a1a1a);}
-.login-box{background:#111;padding:40px;border-radius:15px;width:350px;box-shadow:0 0 30px rgba(255,255,255,0.1);}
-.login-box h2{text-align:center;margin-bottom:20px;}
-input, button{width:100%;padding:10px;margin:10px 0;border:none;border-radius:8px;outline:none;}
-input{background:#1e1e1e;color:#fff;}
-button{background:#fff;color:#000;cursor:pointer;font-weight:bold;transition:0.3s;}
-button:hover{background:#00ffcc;box-shadow:0 0 15px #00ffcc;}
-#mainPage{padding:20px;display:none;}
-.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
-.search-box{width:300px;}
-.add-btn{width:auto;padding:8px 15px;}
-.card{background:#1a1a1a;padding:15px;border-radius:10px;margin-bottom:15px;box-shadow:0 0 10px rgba(255,255,255,0.1);transition:0.3s;}
-.card:hover{transform:scale(1.02);box-shadow:0 0 20px #00ffcc;}
-.glow{text-shadow:0 0 10px #00ffcc;}
-.modal-bg{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;justify-content:center;align-items:center;}
-.modal{background:#111;padding:30px;border-radius:15px;width:300px;box-shadow:0 0 20px #00ffcc;}
-.close-btn{background:red;color:#fff;margin-top:10px;}
-</style>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap');
+        
+        :root {
+            --gold: #d4af37;
+            --dark-gold: #b38f2d;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(212, 175, 55, 0.4);
+            --danger: #e63946;
+            --info: #457b9d;
+            --success: #2a9d8f;
+            --warning: #f4a261;
+        }
+
+        @keyframes flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        
+        body { 
+            background: linear-gradient(-45deg, #050505, #0d1b2a, #1a1405, #050505);
+            background-size: 400% 400%;
+            animation: flow 15s ease infinite;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        #notificationBar {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--gold);
+            padding: 12px;
+            text-align: center;
+            font-size: 0.8rem;
+            border-bottom: 1px solid var(--border);
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+
+        /* واجهة الدخول */
+        #loginPage { height: 100vh; display: flex; justify-content: center; align-items: center; position: fixed; width: 100%; top: 0; left: 0; z-index: 9999; background: #000; }
+        .login-card { background: var(--glass); padding: 40px; border-radius: 30px; width: 90%; max-width: 380px; text-align: center; border: 1px solid var(--border); backdrop-filter: blur(10px); }
+
+        /* الصفحة الرئيسية */
+        #mainPage { display: none; }
+        .header { text-align: center; padding: 30px 20px; }
+        .header h1 { color: var(--gold); font-weight: 900; font-size: 1.6rem; letter-spacing: 1px; }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 20px; margin-bottom: 20px; }
+        .stat-item { background: var(--glass); padding: 15px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); text-align: center; }
+        .stat-item span { font-size: 0.75rem; opacity: 0.7; }
+        .stat-item strong { display: block; font-size: 1.1rem; color: var(--gold); margin-top: 5px; }
+
+        .search-container { padding: 0 20px; margin-bottom: 15px; display: flex; gap: 10px; }
+        .search-input { flex: 1; padding: 14px; border-radius: 50px; border: 1px solid var(--border); background: var(--glass); color: #fff; outline: none; text-align: center; font-size: 0.9rem; }
+        .btn-export { background: var(--glass); color: var(--gold); border: 1px solid var(--gold); border-radius: 50px; padding: 0 15px; cursor: pointer; transition: 0.3s; }
+
+        .customer-list { padding: 0 20px 100px 20px; }
+        .customer-card { background: var(--glass); padding: 18px; border-radius: 20px; margin-bottom: 10px; border-right: 5px solid #555; display: flex; justify-content: space-between; align-items:center; cursor: pointer; transition: 0.3s; }
+
+        /* ألوان الحالات */
+        .status-low { border-right-color: var(--success) !important; }
+        .status-mid { border-right-color: var(--warning) !important; }
+        .status-high { border-right-color: var(--danger) !important; }
+
+        /* الأزرار المطورة */
+        .btn { padding: 12px; border-radius: 15px; border: none; font-weight: bold; cursor: pointer; transition: 0.3s; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; }
+        .btn-gold { background: linear-gradient(to left, var(--gold), var(--dark-gold)); color: #000; }
+        .btn-add { background: #2a9d8f; color: #fff; } /* لون أخضر هادئ للاضافة */
+        .btn-delete-all { background: #e63946; color: #fff; } /* لون أحمر واضح للحذف */
+        .btn-close { background: #fff; color: #000; } /* ابيض للاغلاق */
+        
+        .fab { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #000; padding: 15px 35px; border-radius: 50px; border: none; font-weight: 800; z-index: 100; cursor: pointer; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
+
+        /* المودالات */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(8px); }
+        .modal-content { background: #0f0f0f; width: 92%; max-width: 400px; padding: 25px; border-radius: 30px; border: 1px solid var(--border); text-align: center; position: relative; }
+        
+        .input-box { width: 100%; padding: 14px; border-radius: 12px; background: #000; border: 1px solid #333; color: #fff; margin-bottom: 12px; outline: none; text-align: center; }
+
+        .history-list { max-height: 280px; overflow-y: auto; background: rgba(0,0,0,0.3); border-radius: 20px; margin: 15px 0; padding: 10px; border: 1px solid rgba(255,255,255,0.05); }
+        .history-item { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
+        .history-price { color: var(--gold); font-weight: 800; font-size: 1.1rem; }
+        .history-info { flex: 1; text-align: right; padding-right: 12px; }
+        .history-date { display: block; font-size: 0.65rem; opacity: 0.4; margin-top: 4px; }
+        
+        /* السلة الاحترافية */
+        .del-item-btn { background: rgba(230, 57, 70, 0.1); border: none; color: var(--danger); cursor: pointer; width: 35px; height: 35px; border-radius: 10px; transition: 0.3s; display: flex; align-items: center; justify-content: center; }
+        .del-item-btn:hover { background: var(--danger); color: #fff; }
+    </style>
 </head>
-
 <body>
 
+<div id="notificationBar">⚠️ تنبيه: توجد ديون معلقة منذ أكثر من شهر!</div>
+
 <div id="loginPage">
-    <div class="login-box">
-        <h2 class="glow">تسجيل الدخول</h2>
-        <input type="password" id="password" placeholder="كلمة المرور">
-        <button onclick="login()">دخول</button>
+    <div class="login-card">
+        <h2 style="color:var(--gold); margin-bottom: 25px; letter-spacing: 2px;">QUTAIBA SYSTEM</h2>
+        <input type="password" id="passInput" class="input-box" placeholder="كلمة المرور">
+        <button class="btn btn-gold" onclick="login()">دخول للنظام</button>
     </div>
 </div>
 
 <div id="mainPage">
-    <div class="header">
-        <input type="text" id="search" class="search-box" placeholder="ابحث عن اسم الزبون..." onkeyup="render()">
-        <button class="add-btn" onclick="openModal('add')">+ إضافة زبون</button>
+    <div class="header"><h1>إدارة الديون</h1><p style="font-size: 0.8rem; opacity: 0.6;">صيدلية قتيبة ياسر ✨</p></div>
+    
+    <div class="stats-grid">
+        <div class="stat-item"><span>إجمالي المبالغ</span><strong id="statTotal">0</strong></div>
+        <div class="stat-item"><span>عدد الزبائن</span><strong id="userCount">0</strong></div>
     </div>
-    <div id="debtList">جاري جلب البيانات من السحابة...</div>
-    <footer style="margin-top:20px; text-align:center; opacity:0.5;">نظام Momsite السحابي ✨</footer>
+
+    <div class="search-container">
+        <input type="text" id="search" class="search-input" placeholder="🔍 ابحث بالاسم..." onkeyup="render()">
+        <button class="btn-export" onclick="exportToExcel()"><i class="fas fa-file-excel"></i></button>
+    </div>
+
+    <div id="debtList" class="customer-list"></div>
+    
+    <button class="fab" onclick="openModal('add')">زبون جديد <i class="fas fa-plus-circle"></i></button>
 </div>
 
-<div class="modal-bg" id="modalBg">
-    <div class="modal">
-        <h3 id="modalTitle">إضافة زبون جديد</h3>
-        <input type="text" id="modalName" placeholder="اسم الزبون">
-        <input type="number" id="modalAmount" placeholder="المبلغ الكلي">
-        <input type="number" id="modalPaid" placeholder="المبلغ المدفوع">
-        <button onclick="saveModal()">حفظ في السحابة</button>
-        <button class="close-btn" onclick="closeModal()">إغلاق</button>
+<div class="modal-overlay" id="modalMain">
+    <div class="modal-content">
+        <h3 id="modalTitle" style="color:var(--gold); margin-bottom: 15px;">البيانات</h3>
+        
+        <div id="addFields">
+            <input type="text" id="modalName" class="input-box" placeholder="اسم الزبون">
+            <input type="number" id="modalAmount" class="input-box" placeholder="المبلغ">
+            <textarea id="modalNote" class="input-box" rows="2" placeholder="تفاصيل المادة"></textarea>
+            <button class="btn btn-gold" onclick="saveData()">حفظ البيانات</button>
+        </div>
+
+        <div id="viewFields" style="display:none;">
+            <h4 id="viewName" style="color:var(--gold); margin-bottom: 10px; font-size: 1.2rem;"></h4>
+            <div id="historyList" class="history-list"></div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="btn btn-add" onclick="addItemForUser()"><i class="fas fa-plus"></i> إضافة</button>
+                <button class="btn btn-gold" onclick="printReport()"><i class="fas fa-print"></i> طباعة</button>
+                <button class="btn btn-delete-all" style="grid-column: span 2;" onclick="deleteFullUser()"><i class="fas fa-trash-alt"></i> حذف الحساب بالكامل</button>
+            </div>
+        </div>
+
+        <button class="btn btn-close" style="margin-top: 15px;" onclick="closeAllModals()">إغلاق النافذة</button>
     </div>
 </div>
 
 <script>
-// إعدادات Firebase الخاصة بك (التي نسختها أنت)
+// إعدادات Firebase
 const firebaseConfig = {
   apiKey: "AIzaSyCGY6vf_YCpxMVoZ8vrO-NUwRRXNBWcG6k",
   authDomain: "momsite-1b06e.firebaseapp.com",
-  databaseURL: "https://momsite-1b06e-default-rtdb.firebaseio.com", // أضفت لك رابط القاعدة هنا
+  databaseURL: "https://momsite-1b06e-default-rtdb.firebaseio.com",
   projectId: "momsite-1b06e",
   storageBucket: "momsite-1b06e.firebasestorage.app",
   messagingSenderId: "1070517270444",
-  appId: "1:1070517270444:web:3979b636a0bf0b5ce96c09",
-  measurementId: "G-DPE75DLW7P"
+  appId: "1:1070517270444:web:3979b636a0bf0b5ce96c09"
 };
 
-// بدء تشغيل Firebase
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
+let debts = {};
+let currentSelected = "";
 
-let debts = [];
-let currentAction = 'add';
-let currentIndex = null;
+function login() {
+    if (document.getElementById("passInput").value === "12QWASzx") {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("mainPage").style.display = "block";
+    } else { alert("كلمة المرور غير صحيحة!"); }
+}
 
-// جلب البيانات تلقائياً من السحاب بمجرد حدوث أي تغيير
-db.ref("debts").on("value", (snapshot) => {
-    const data = snapshot.val();
-    debts = data ? Object.values(data) : [];
+db.ref("debts_v2").on("value", (snap) => {
+    debts = snap.val() || {};
+    updateStats();
+    checkDelays();
     render();
+    if(currentSelected && debts[currentSelected]) updateView(currentSelected);
 });
 
-function login(){
-    let pass = document.getElementById("password").value.trim();
-    if(pass === "12QWASzx"){
-        document.getElementById("loginPage").style.display="none";
-        document.getElementById("mainPage").style.display="block";
-    }else{
-        alert("كلمة المرور غير صحيحة!");
-    }
+function updateStats() {
+    let t = 0;
+    Object.values(debts).forEach(u => u.history.forEach(h => t += parseFloat(h.amount)));
+    document.getElementById("statTotal").innerText = t.toLocaleString() + " د.ع";
+    document.getElementById("userCount").innerText = Object.keys(debts).length;
 }
 
-function openModal(action, index=null){
-    currentAction = action;
-    currentIndex = index;
-    document.getElementById("modalBg").style.display = "flex";
-    if(action === 'add'){
-        document.getElementById("modalTitle").innerText = "إضافة زبون جديد";
+function checkDelays() {
+    let delayed = false;
+    const monthAgo = new Date(); monthAgo.setMonth(monthAgo.getMonth() - 1);
+    Object.values(debts).forEach(u => {
+        const last = u.history[u.history.length -1];
+        if(new Date(last.timestamp || last.date) < monthAgo) delayed = true;
+    });
+    document.getElementById("notificationBar").style.display = delayed ? "block" : "none";
+}
+
+function render() {
+    const list = document.getElementById("debtList");
+    const term = document.getElementById("search").value.toLowerCase();
+    list.innerHTML = "";
+    Object.keys(debts).sort().forEach(name => {
+        if(name.toLowerCase().includes(term)) {
+            let total = 0;
+            debts[name].history.forEach(h => total += parseFloat(h.amount));
+            
+            let status = "status-low";
+            if(total > 10000 && total <= 25000) status = "status-mid";
+            else if(total > 50000) status = "status-high";
+
+            list.innerHTML += `<div class="customer-card ${status}" onclick="viewUser('${name}')">
+                <strong>${name}</strong>
+                <span style="color:var(--gold); font-weight:800;">${total.toLocaleString()}</span>
+            </div>`;
+        }
+    });
+}
+
+function openModal(mode) {
+    document.getElementById("modalMain").style.display = "flex";
+    document.getElementById("addFields").style.display = mode === 'add' ? 'block' : 'none';
+    document.getElementById("viewFields").style.display = mode === 'view' ? 'block' : 'none';
+}
+
+function closeAllModals() { document.getElementById("modalMain").style.display = "none"; currentSelected = ""; }
+
+function saveData() {
+    const name = document.getElementById("modalName").value.trim();
+    const amount = document.getElementById("modalAmount").value;
+    const note = document.getElementById("modalNote").value;
+    if(!name || !amount) return;
+    let history = debts[name] ? debts[name].history : [];
+    history.push({ 
+        amount, note, 
+        date: new Date().toLocaleString('ar-EG'),
+        timestamp: new Date().toISOString()
+    });
+    db.ref("debts_v2/" + name).set({ history }).then(() => {
+        if(currentSelected) viewUser(name); else closeAllModals();
         document.getElementById("modalName").value = "";
         document.getElementById("modalAmount").value = "";
-        document.getElementById("modalPaid").value = "";
-        document.getElementById("modalName").disabled = false;
-    } else {
-        let debt = debts[index];
-        document.getElementById("modalTitle").innerText = "تعديل بيانات";
-        document.getElementById("modalName").value = debt.name;
-        document.getElementById("modalAmount").value = debt.amount;
-        document.getElementById("modalPaid").value = debt.paid;
-        document.getElementById("modalName").disabled = true;
-    }
-}
-
-function closeModal(){document.getElementById("modalBg").style.display = "none";}
-
-function saveModal(){
-    let name = document.getElementById("modalName").value.trim();
-    let amount = parseFloat(document.getElementById("modalAmount").value);
-    let paid = parseFloat(document.getElementById("modalPaid").value);
-
-    if(!name || isNaN(amount) || isNaN(paid)){
-        alert("يرجى تعبئة الحقول!");
-        return;
-    }
-
-    // الحفظ في قاعدة بيانات Firebase السحابية
-    db.ref("debts/" + name).set({
-        name: name,
-        amount: amount,
-        paid: paid
-    }).then(() => {
-        closeModal();
-    }).catch(err => {
-        alert("خطأ: تأكد من تفعيل وضع الاختبار في Firebase!");
+        document.getElementById("modalNote").value = "";
     });
 }
 
-function render(){
-    let list = document.getElementById("debtList");
-    let search = document.getElementById("search").value.toLowerCase();
-    list.innerHTML = "";
-    
-    let filtered = debts.filter(d => d.name.toLowerCase().includes(search));
-    
-    if(filtered.length === 0) {
-        list.innerHTML = "<p style='text-align:center; opacity:0.5;'>لا توجد بيانات حالياً</p>";
-    }
+function viewUser(name) {
+    currentSelected = name;
+    openModal('view');
+    updateView(name);
+}
 
-    filtered.forEach((debt,index)=>{
-        let remaining = debt.amount - debt.paid;
-        let card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-            <h3>${debt.name}</h3>
-            <p>المبلغ الكلي: ${debt.amount}</p>
-            <p>المدفوع: ${debt.paid}</p>
-            <p>المتبقي: <span class="glow">${remaining}</span></p>
-            <button onclick="openModal('pay',${index})">تعديل</button>
-            <button style="background:red; color:white;" onclick="deleteDebt('${debt.name}')">حذف</button>
-        `;
-        list.appendChild(card);
+function updateView(name) {
+    document.getElementById("viewName").innerText = name;
+    const hList = document.getElementById("historyList");
+    hList.innerHTML = "";
+    if(!debts[name]) return;
+    debts[name].history.forEach((h, index) => {
+        hList.innerHTML += `<div class="history-item">
+            <button class="del-item-btn" onclick="deleteProduct(${index})"><i class="fas fa-trash-alt"></i></button>
+            <span class="history-price">${parseFloat(h.amount).toLocaleString()}</span>
+            <div class="history-info">
+                <span>${h.note}</span>
+                <span class="history-date">${h.date}</span>
+            </div>
+        </div>`;
     });
 }
 
-function deleteDebt(name){
-    if(confirm("هل تريد حذف هذا الزبون نهائياً من السحاب؟")){
-        db.ref("debts/" + name).remove();
-    }
+function addItemForUser() {
+    openModal('add');
+    document.getElementById("modalTitle").innerText = "إضافة لـ " + currentSelected;
+    document.getElementById("modalName").value = currentSelected;
+    document.getElementById("modalName").disabled = true;
+}
+
+function deleteProduct(index) {
+    let history = debts[currentSelected].history;
+    history.splice(index, 1);
+    if(history.length === 0) db.ref("debts_v2/" + currentSelected).remove().then(() => closeAllModals());
+    else db.ref("debts_v2/" + currentSelected).set({ history });
+}
+
+function deleteFullUser() { if(confirm("حذف الزبون نهائياً؟")) db.ref("debts_v2/" + currentSelected).remove().then(() => closeAllModals()); }
+
+function exportToExcel() {
+    let data = [];
+    Object.keys(debts).forEach(name => {
+        debts[name].history.forEach(h => {
+            data.push({ "الاسم": name, "المبلغ": h.amount, "التفاصيل": h.note, "التاريخ": h.date });
+        });
+    });
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "الديون");
+    XLSX.writeFile(wb, "Qutaiba_Backup.xlsx");
+}
+
+function printReport() {
+    const user = debts[currentSelected];
+    let total = 0; let rows = "";
+    user.history.forEach(h => {
+        total += parseFloat(h.amount);
+        rows += `<tr><td>${parseFloat(h.amount).toLocaleString()}</td><td>${h.note}</td><td>${h.date}</td></tr>`;
+    });
+    const printWin = window.open('', '', 'height=600,width=800');
+    printWin.document.write(`<html dir="rtl"><body style="padding:20px;"><h2>كشف حساب: ${currentSelected}</h2><table border="1" width="100%" style="border-collapse:collapse;">${rows}</table><h3>الإجمالي: ${total.toLocaleString()} د.ع</h3><script>window.onload=function(){window.printwindow.close();}<\/script></body></html>`);
+    printWin.document.close();
 }
 </script>
 </body>
 </html>
+
