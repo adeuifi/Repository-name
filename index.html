@@ -69,21 +69,18 @@
         .customer-list { padding: 0 20px 100px 20px; }
         .customer-card { background: var(--glass); padding: 18px; border-radius: 20px; margin-bottom: 10px; border-right: 5px solid #555; display: flex; justify-content: space-between; align-items:center; cursor: pointer; transition: 0.3s; }
 
-        /* ألوان الحالات */
         .status-low { border-right-color: var(--success) !important; }
         .status-mid { border-right-color: var(--warning) !important; }
         .status-high { border-right-color: var(--danger) !important; }
 
-        /* الأزرار المطورة */
         .btn { padding: 12px; border-radius: 15px; border: none; font-weight: bold; cursor: pointer; transition: 0.3s; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; }
         .btn-gold { background: linear-gradient(to left, var(--gold), var(--dark-gold)); color: #000; }
-        .btn-add { background: #2a9d8f; color: #fff; } /* لون أخضر هادئ للاضافة */
-        .btn-delete-all { background: #e63946; color: #fff; } /* لون أحمر واضح للحذف */
-        .btn-close { background: #fff; color: #000; } /* ابيض للاغلاق */
+        .btn-add { background: #2a9d8f; color: #fff; }
+        .btn-delete-all { background: #e63946; color: #fff; }
+        .btn-close { background: #fff; color: #000; }
         
         .fab { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #000; padding: 15px 35px; border-radius: 50px; border: none; font-weight: 800; z-index: 100; cursor: pointer; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
 
-        /* المودالات */
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(8px); }
         .modal-content { background: #0f0f0f; width: 92%; max-width: 400px; padding: 25px; border-radius: 30px; border: 1px solid var(--border); text-align: center; position: relative; }
         
@@ -95,7 +92,6 @@
         .history-info { flex: 1; text-align: right; padding-right: 12px; }
         .history-date { display: block; font-size: 0.65rem; opacity: 0.4; margin-top: 4px; }
         
-        /* السلة الاحترافية */
         .del-item-btn { background: rgba(230, 57, 70, 0.1); border: none; color: var(--danger); cursor: pointer; width: 35px; height: 35px; border-radius: 10px; transition: 0.3s; display: flex; align-items: center; justify-content: center; }
         .del-item-btn:hover { background: var(--danger); color: #fff; }
     </style>
@@ -174,7 +170,8 @@ let debts = {};
 let currentSelected = "";
 
 function login() {
-    if (document.getElementById("passInput").value === "12QWASzx") {
+    // كلمة المرور الجديدة ahmed1997
+    if (document.getElementById("passInput").value === "ahmed1997") {
         document.getElementById("loginPage").style.display = "none";
         document.getElementById("mainPage").style.display = "block";
     } else { alert("كلمة المرور غير صحيحة!"); }
@@ -250,6 +247,7 @@ function saveData() {
         document.getElementById("modalName").value = "";
         document.getElementById("modalAmount").value = "";
         document.getElementById("modalNote").value = "";
+        document.getElementById("modalName").disabled = false;
     });
 }
 
@@ -313,10 +311,9 @@ function printReport() {
         rows += `<tr><td>${parseFloat(h.amount).toLocaleString()}</td><td>${h.note}</td><td>${h.date}</td></tr>`;
     });
     const printWin = window.open('', '', 'height=600,width=800');
-    printWin.document.write(`<html dir="rtl"><body style="padding:20px;"><h2>كشف حساب: ${currentSelected}</h2><table border="1" width="100%" style="border-collapse:collapse;">${rows}</table><h3>الإجمالي: ${total.toLocaleString()} د.ع</h3><script>window.onload=function(){window.printwindow.close();}<\/script></body></html>`);
+    printWin.document.write(`<html dir="rtl"><body style="padding:20px;"><h2>كشف حساب: ${currentSelected}</h2><table border="1" width="100%" style="border-collapse:collapse;">${rows}</table><h3>الإجمالي: ${total.toLocaleString()} د.ع</h3><script>window.onload=function(){window.print();window.close();}<\/script></body></html>`);
     printWin.document.close();
 }
 </script>
 </body>
 </html>
-
